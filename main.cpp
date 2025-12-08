@@ -27,20 +27,6 @@ public:
 // ---------------END OF: CUSTOM EXCEPTIONS--------------- //
 
 // ---------------START OF: CLASS DEFINITIONS--------------- //
-class LoginAttempt {
-private:
-    int attempts;
-    const int MAX_ATTEMPTS;
-    
-public:
-    LoginAttempt() : attempts(0), MAX_ATTEMPTS(3) {}
-    
-    int GetAttempts() const { return attempts; }
-    int GetMaxAttempts() const { return MAX_ATTEMPTS; }
-    void IncrementAttempt() { attempts++; }
-    void ResetAttempts() { attempts = 0; }
-    bool IsLocked() const { return attempts >= MAX_ATTEMPTS; }
-};
 
 class EventAttendee {
 private:
@@ -72,7 +58,6 @@ protected:
     string* username;
     string* password;
     const string USER_TYPE;
-    LoginAttempt loginTracker; 
     static int totalUsers;
     
     friend class AdminHelper;
@@ -90,7 +75,7 @@ public:
         totalUsers++;
     }
     
-    User(const User& other) : USER_TYPE(other.USER_TYPE), loginTracker(other.loginTracker) {
+    User(const User& other) : USER_TYPE(other.USER_TYPE) {
         username = new string(*other.username);
         password = new string(*other.password);
     }
@@ -139,10 +124,6 @@ public:
     
     const string GetUserType() const {
         return USER_TYPE;
-    }
-    
-    LoginAttempt* GetLoginTracker() {
-        return &loginTracker;
     }
     
     bool operator==(const User& other) const {
@@ -203,10 +184,7 @@ public:
     bool LoginUser() override {
     	cout << "------------" << "Login" << "------------" << endl;
         
-        if (this->GetLoginTracker()->IsLocked()) {
-            cout << "Account locked! Too many failed attempts.\n";
-            return false;
-        }
+        
         
         string user, pass;
         cout << "Enter username: ";
@@ -223,7 +201,6 @@ public:
                 if (u == user && Decrypt(p) == pass) {
                     cout << "Login successful!\n";
                     found = true;
-                    this->GetLoginTracker()->ResetAttempts();
                     break;
                 }
             }
@@ -238,7 +215,6 @@ public:
 
         if (!found) {
             try {
-                this->GetLoginTracker()->IncrementAttempt();
                 throw InvalidCredentialsException();
             } catch (InvalidCredentialsException& e) {
                 cout << e.what() << "\n";
@@ -304,10 +280,7 @@ public:
     bool LoginUser() override {
         cout << "------------" << "Login" << "------------" << endl;
         
-        if (this->GetLoginTracker()->IsLocked()) {
-            cout << "Account locked! Too many failed attempts.\n";
-            return false;
-        }
+        
         
         string user, pass;
         cout << "Enter username: ";
@@ -324,7 +297,6 @@ public:
                 if (u == user && Decrypt(p) == pass) {
                     cout << "Login successful!\n";
                     found = true;
-                    this->GetLoginTracker()->ResetAttempts();
                     break;
                 }
             }
@@ -339,7 +311,6 @@ public:
 
         if (!found) {
             try {
-                this->GetLoginTracker()->IncrementAttempt();
                 throw InvalidCredentialsException();
             } catch (InvalidCredentialsException& e) {
                 cout << e.what() << "\n";
@@ -407,11 +378,6 @@ public:
     bool LoginUser() override {
         cout << "------------" << "Login" << "------------" << endl;
         
-        if (this->GetLoginTracker()->IsLocked()) {
-            cout << "Account locked! Too many failed attempts.\n";
-            return false;
-        }
-        
         string user, pass;
         cout << "Enter username: ";
         cin >> user;
@@ -427,7 +393,6 @@ public:
                 if (u == user && Decrypt(p) == pass) {
                     cout << "Login successful!\n";
                     found = true;
-                    this->GetLoginTracker()->ResetAttempts();
                     break;
                 }
             }
@@ -442,7 +407,6 @@ public:
 
         if (!found) {
             try {
-                this->GetLoginTracker()->IncrementAttempt();
                 throw InvalidCredentialsException();
             } catch (InvalidCredentialsException& e) {
                 cout << e.what() << "\n";
@@ -598,19 +562,16 @@ void AdminLoginMenu() {
             break;
         } 
         else if (choice == 1) {
-            // Admin Login
             flag = false;
             system("cls");
             LoginAsAdmin();
         } 
         else if (choice == 2) {
-            // Admin Registration
             flag = false;
             system("cls");
             RegisterAsAdmin();
         } 
         else if (choice == 3) {
-            // Main Menu
             flag = false;
             system("cls");
             MainMenu();
